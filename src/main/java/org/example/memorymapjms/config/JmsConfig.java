@@ -4,11 +4,14 @@ import jakarta.jms.ConnectionFactory;
 import jakarta.jms.Topic;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.jms.annotation.EnableJms;
+import org.springframework.jms.config.DefaultJmsListenerContainerFactory;
 import org.springframework.jms.core.JmsTemplate;
 import org.springframework.jndi.JndiTemplate;
 
 import javax.naming.NamingException;
 
+@EnableJms
 @Configuration
 public class JmsConfig {
 
@@ -32,5 +35,14 @@ public class JmsConfig {
         return template;
     }
 
+    @Bean
+    public DefaultJmsListenerContainerFactory logListenerFactory(ConnectionFactory connectionFactory) {
+        DefaultJmsListenerContainerFactory factory = new DefaultJmsListenerContainerFactory();
+        factory.setConnectionFactory(connectionFactory);
+        factory.setPubSubDomain(true);
+        factory.setSubscriptionDurable(true);
+        factory.setSubscriptionShared(true);
+        return factory;
+    }
 
 }

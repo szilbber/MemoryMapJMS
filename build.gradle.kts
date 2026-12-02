@@ -29,6 +29,8 @@ dependencies {
     implementation("org.springframework:spring-jms")
     compileOnly("jakarta.jms:jakarta.jms-api")
 
+    implementation("org.springframework.boot:spring-boot-starter-mail")
+
     runtimeOnly("org.postgresql:postgresql")
 
     providedRuntime("org.springframework.boot:spring-boot-starter-tomcat")

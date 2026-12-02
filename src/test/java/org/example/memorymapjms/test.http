@@ -1,0 +1,49 @@
+### 1. Создать человека: вход XML, выход JSON
+POST http://localhost:8080/api/persons
+Content-Type: application/xml
+Accept: application/json
+
+<person>
+    <firstName>Анна</firstName>
+    <lastName>Орлова</lastName>
+    <birthDate>1950-01-01</birthDate>
+    <deathDate>2020-02-02</deathDate>
+    <description>Создана через XML</description>
+</person>
+
+> {% client.global.set("personId", response.body.id); %}
+
+### 2. Изменить человека: вход JSON, выход XML
+PUT http://localhost:8080/api/persons/{{personId}}
+Content-Type: application/json
+Accept: application/xml
+
+{"firstName": "Анна", "lastName": "Орлова-Иванова", "description": "Изменено через PUT"}
+
+### 3. Создать место для этого человека: вход XML, выход JSON
+POST http://localhost:8080/api/burial-locations
+Content-Type: application/xml
+Accept: application/json
+
+<burialLocation>
+    <latitude>53.19</latitude>
+    <longitude>50.10</longitude>
+    <exact>true</exact>
+    <description>Создано через XML</description>
+    <personIds>{{personId}}</personIds>
+</burialLocation>
+
+> {% client.global.set("locationId", response.body.id); %}
+
+### 4. Изменить место: вход JSON, выход XML
+PUT http://localhost:8080/api/burial-locations/{{locationId}}
+Content-Type: application/json
+Accept: application/xml
+
+{"latitude": 54.0, "longitude": 51.0, "exact": false, "description": "Изменено через PUT"}
+
+### 5. Удалить место, ожидаем 204
+DELETE http://localhost:8080/api/burial-locations/{{locationId}}
+
+### 6. Удалить человека, ожидаем 204
+DELETE http://localhost:8080/api/persons/{{personId}}
