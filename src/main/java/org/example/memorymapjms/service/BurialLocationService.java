@@ -3,6 +3,7 @@ package org.example.memorymapjms.service;
 import lombok.RequiredArgsConstructor;
 import org.example.memorymapjms.dto.BurialLocationDto;
 import org.example.memorymapjms.entity.BurialLocation;
+import org.example.memorymapjms.entity.ChangeOperation;
 import org.example.memorymapjms.entity.Person;
 import org.example.memorymapjms.repository.BurialLocationRepository;
 import org.example.memorymapjms.repository.PersonRepository;
@@ -21,6 +22,7 @@ public class BurialLocationService {
 
     private final BurialLocationRepository locationRepository;
     private final PersonRepository personRepository;
+    private final ChangeNotifier changeNotifier;
 
     @Transactional(readOnly = true)
     public List<BurialLocationDto> findAll() {
@@ -46,7 +48,9 @@ public class BurialLocationService {
             location.getPersons().add(person);
         }
 
-        return BurialLocationDto.from(location);
+        BurialLocationDto result = BurialLocationDto.from(location);
+        changeNotifier.notifyChange(ChangeOperation.CREATE, "BurialLocation", result.id(), result);
+        return result;
     }
 
     @Transactional
@@ -72,17 +76,21 @@ public class BurialLocationService {
             }
         }
 
-        return BurialLocationDto.from(location);
+        BurialLocationDto result = BurialLocationDto.from(location);
+        changeNotifier.notifyChange(ChangeOperation.UPDATE, "BurialLocation", id, result);
+        return result;
     }
 
     @Transactional
     public void delete(Long id) {
         BurialLocation location = getEntity(id);
+        BurialLocationDto snapshot = BurialLocationDto.from(location);
         for (Person person : new HashSet<>(location.getPersons())) {
             person.setBurialLocation(null);
             location.getPersons().remove(person);
         }
         locationRepository.delete(location);
+        changeNotifier.notifyChange(ChangeOperation.DELETE, "BurialLocation", id, snapshot);
     }
 
     private BurialLocation getEntity(Long id) {
